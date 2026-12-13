@@ -1,0 +1,66 @@
+# mirror-read 配置文件模板（首次运行 `mirror-read init` 会自动复制到 ~/.config/mirror-read/config.yaml）
+
+# 本地共读资料与输出目录（存放 书库/、拆书/、电纸书/、共读档案/、书架状态.yaml，支持放进 iCloud / Drive / Dropbox 多机同步）
+data_dir: "~/Documents/MirrorRead"
+
+# 每次回看过去多少天的会话与笔记（默认 14 天），以及自动定时换书间隔天数（默认 14 天）
+window_days: 14
+cadence_days: 14
+
+# 可选：额外扫描最近新建/修改的 Markdown / PDF / Office 工作文档目录（用于捕捉你正在研究的主题）
+workspace_dirs:
+  # - "~/Documents/Obsidian"
+  # - "~/Workspace/Research"
+
+# 可选：多机器会话汇聚（例如常开 Mac mini 汇总云端 OpenClaw 服务器与会休眠的主力笔记本/台式机）
+remote_sources:
+  openclaw_ssh_hosts: []
+    # - "my-openclaw-vps"
+  peer_ssh_hosts: []
+    # - "my-laptop"
+  offline_cache_files: []
+    # - "~/Documents/MirrorRead/缓存/laptop_recent_prompts.json"
+
+# 可选：接入只读微信本地桥（wuuud）提取本人发出的思考与人生感悟（仅调只读接口，自动脱敏密钥/口令/手机号）
+wechat_wuuud:
+  enabled: false
+  base_url: "http://127.0.0.1:19000"
+  token_env: "WUUUD_API_TOKEN"
+  token_file: ""
+  skip_chat_regex: "(?:VIP|客服|通知|快递|外卖)"
+  skip_message_domains: []
+
+# 可选：主轨原书自动获取命令钩子（当 `data_dir/书库/<书名>.epub` 不存在时调用；{query} 为书名，{output} 为目标保存路径）
+# 留空则只需手动把原书 EPUB 放入 `data_dir/书库/` 即可编译
+book_source:
+  download_cmd_template: ""
+
+# 无头定时模式（`mirror-read run`）调用的大模型 CLI（若仅在 Claude Code / Codex 对话里作为 Skill 交互使用，无需配置此项）
+llm:
+  editor:
+    engine: "claude"     # 可选: claude | codex | agy | kimi（或填 cmd_template 自定义命令）
+    model: ""            # 留空使用对应 CLI 默认主力模型
+    effort: "high"
+  reader:
+    engine: "claude"
+    model: ""
+    effort: ""
+
+# 微信读书与电纸书交付配置
+weread:
+  # 交付模式（三选一）：
+  # - "playwright"        : 单机推荐！用本机持久化 Chromium 自动上传 EPUB 并把副轨加书架（首次运行 `mirror-read login-weread` 扫码一次即可）
+  # - "cloud-agent-relay" : 进阶云浏览器模式（配合 https://github.com/lenon1007/cloud-agent-relay 派给常驻云电脑）
+  # - "local-only"        : 不连微信读书，仅在 `data_dir/电纸书/` 产出编译好的 v4 标星合订本 EPUB（适合 Kindle / USB / 掌阅局域网导书）
+  delivery_mode: "playwright"
+  browser_profile_dir: "~/.config/mirror-read/weread-browser"
+  cloud_relay_script: "~/.agents/skills/cloud-agent-relay/scripts/cloud_dispatch.py"
+  cloud_relay_target: "grokbot"
+  rotator_app: "~/Applications/WeReadRotator.app"
+  active_folder: "本周荐书"
+  archive_folder: "历史荐书"
+
+# 可选：换书完成后的推送通知（支持飞书/Slack/企微 Incoming Webhook 环境变量，或任意自定义命令）
+notify:
+  webhook_url_env: ""      # 例如 "FEISHU_WEBHOOK_URL"
+  custom_cmd_template: ""  # 例如 "osascript -e 'display notification {message} with title \"MirrorRead\"'"

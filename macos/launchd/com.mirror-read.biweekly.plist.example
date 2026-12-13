@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- 每周五凌晨 03:00 定时唤醒检查（满 14 天换书日自动执行一期双周共读荐书，单周秒级跳过） -->
+<!-- 安装方式：修改下方 HOME 路径后复制到 ~/Library/LaunchAgents/com.mirror-read.biweekly.plist 并运行 launchctl load ~/Library/LaunchAgents/com.mirror-read.biweekly.plist -->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.mirror-read.biweekly</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/YOUR_USERNAME/.local/bin/mirror-read</string>
+        <string>run</string>
+    </array>
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Weekday</key>
+        <integer>5</integer>
+        <key>Hour</key>
+        <integer>3</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+    </dict>
+    <key>StandardOutPath</key>
+    <string>/tmp/mirror-read-biweekly.log</string>
+    <key>StandardErrorPath</key>
+    <string>/tmp/mirror-read-biweekly.log</string>
+</dict>
+</plist>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- 多电脑场景可选：在平时会关机/休眠的主力笔记本或台式机上每 4 小时静默刷新本机提问缓存到同步网盘（iCloud / Drive / Dropbox），供 7x24 常开的 Mac mini 汇总 -->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.mirror-read.peer-cache</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/YOUR_USERNAME/.local/bin/mirror-read</string>
+        <string>collect</string>
+        <string>--export-cache</string>
+        <string>/Users/YOUR_USERNAME/Documents/MirrorRead/缓存/laptop_recent_prompts.json</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>StartInterval</key>
+    <integer>14400</integer>
+    <key>StandardOutPath</key>
+    <string>/tmp/mirror-read-peer-cache.log</string>
+    <key>StandardErrorPath</key>
+    <string>/tmp/mirror-read-peer-cache.log</string>
+</dict>
+</plist>
