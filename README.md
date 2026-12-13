@@ -2,7 +2,7 @@
 
 **Turn your daily AI coding/research sessions (Claude Code, Codex, OpenClaw, T3 Code) and personal chat reflections into a biweekly Dual-Track reading prescription — compiled into star-badged Four-in-One E-Ink Omnibus EPUBs and silently organized into your WeRead (`微信读书`) bookshelf.**
 
-[中文说明](#中文说明) · [English Overview](#english-overview)
+[中文说明](#中文说明) · [致谢](#致谢) · [English Overview](#english-overview) · [Acknowledgements](#acknowledgements)
 
 ---
 
@@ -71,16 +71,15 @@
 git clone https://github.com/lenon1007/mirror-read.git ~/mirror-read
 cd ~/mirror-read
 
-# 基础安装（创建 venv、链接 ~/.local/bin/mirror-read、在 macOS 编译 WeReadRotator.app、自动挂载 Claude/Codex Skill）
-# 如需单机通过本机浏览器自动上传微信读书，加上 --with-playwright
+# 一键安装：
+# 1) 创建 venv 并链接 ~/.local/bin/mirror-read
+# 2) 在 macOS 编译后台静默归组组件 WeReadRotator.app
+# 3) 自动挂载 mirror-read Skill，并从上游拉取安装李继刚老师的 ljg-book 拆书技能（若已安装则自动复用，传 --update-ljg-book 可同步上游最新版）
+# 4) 如需单机通过本机浏览器自动上传微信读书，加上 --with-playwright
 bash install.sh --with-playwright
 ```
 
-> **强烈推荐搭配拆书技能 [`ljg-book`](https://github.com/lijigang/ljg-skills) 使用**（李继刚老师的整书认知重演拆书 Skill，配合 [`bun`](https://bun.sh) 可运行结构与覆盖度校验器 `validate_note.ts`）：
-> ```bash
-> git clone https://github.com/lijigang/ljg-skills.git /tmp/ljg-skills
-> cp -R /tmp/ljg-skills/skills/ljg-book ~/.claude/skills/   # 或 ~/.agents/skills/
-> ```
+> **可选**：若本机安装了 [`bun`](https://bun.sh)，拆书环节还会自动调用 `ljg-book` 自带的 `validate_note.ts` 对全书覆盖度与冷读结构做机械质检。
 
 #### 2. 初始化配置与首次登录授权
 
@@ -105,7 +104,7 @@ mirror-read login-weread
 
 **方式二：命令行与双周全自动排程（例如挂在常开 Mac mini 上每周五凌晨 03:00 自动换书）**
 
-编辑 `~/.config/mirror-read/config.yaml`（参考 [`config.example.yaml`](./config.example.yaml)），可按需配置工作文档扫描目录、多机 SSH / 网盘离线会话缓存、主轨原书获取命令钩子（如 [`zlib-cli`](https://github.com/lenon1007/zlib-cli) 或本地 Calibre 书库脚本）以及飞书/Slack Webhook 通知，然后运行：
+编辑 `~/.config/mirror-read/config.yaml`（参考 [`config.example.yaml`](./config.example.yaml)），可按需配置工作文档扫描目录、多机 SSH / 网盘离线会话缓存、主轨原书获取命令钩子（如自定义 CLI 下书脚本或本地 Calibre 书库检索脚本）以及飞书/Slack Webhook 通知，然后运行：
 
 ```bash
 # 手动立即执行一期完整流水线
@@ -144,6 +143,14 @@ mirror-read rotate-shelf "超越智商（共读标星版）" "复杂（共读标
 
 ---
 
+### 致谢
+
+特别感谢 **李继刚（[@lijigang](https://github.com/lijigang)）** 开源的 **[`lijigang/ljg-skills`](https://github.com/lijigang/ljg-skills)**（MIT License），尤其是其中的 **`ljg-book`** 拆书技能与结构/覆盖度校验设计（`validate_note.ts`）。
+
+`mirror-read` 主轨合订本里的核心第二部分「全书拆书 · 15 分钟认知重演」，直接站在 `ljg-book` 的方法论肩膀上——拒绝把一本好书压扁成几条干瘪的万能鸡汤，而是保留原书的具体实验、人物血肉、线索交织与推演转折，让你在 15 分钟内先完成一次高质量的全书认知重演，再带着全局视野按 `【★必读】`/`【☆选读】`/`【可略】` 路标去啃原书正文。`install.sh` 会在安装时自动从李继刚老师的上游仓库拉取最新的 `ljg-book` 技能并保留原始 MIT 许可证声明。
+
+---
+
 ## English Overview
 
 `mirror-read` is an open-source personal reading companion and e-ink publishing pipeline for heavy users of AI coding & research agents (**Claude Code**, **Codex**, **OpenClaw**, **T3 Code / Antigravity**).
@@ -159,6 +166,12 @@ Instead of generic bestseller lists, `mirror-read` mines your own past 14 days o
   - Strictly 1:1 matched to concrete projects you worked on in the past 14 days (company/founder biographies, industry histories, practitioner interviews — zero textbooks), verified live against WeRead's catalog API (`soldout == 0` & Member-Free status).
 
 Delivered straight to **WeRead (`微信读书`)** (via local persistent Playwright Chromium, optional [`cloud-agent-relay`](https://github.com/lenon1007/cloud-agent-relay), or `local-only` EPUB folder) and silently rotated between **`本周荐书` (This Week)** and **`历史荐书` (Archive)** folders on macOS via a zero-focus-theft background `LSUIElement` helper (`WeReadRotator.app`), syncing effortlessly to all your e-ink devices.
+
+## Acknowledgements
+
+Special thanks to **Li Jigang ([@lijigang](https://github.com/lijigang))** for open-sourcing **[`lijigang/ljg-skills`](https://github.com/lijigang/ljg-skills)** under the MIT License — in particular the **`ljg-book`** whole-book decomposition skill and its structural/coverage validator (`validate_note.ts`).
+
+The *"15-Minute Whole-Book Cognitive Replay"* inside `mirror-read`'s Four-in-One E-Ink Omnibus builds directly upon `ljg-book` (automatically fetched from upstream during `bash install.sh` with its original MIT license preserved), keeping each book's concrete evidence, narrative threads, and intellectual turning points alive instead of flattening books into generic bullet-point summaries.
 
 ## License
 

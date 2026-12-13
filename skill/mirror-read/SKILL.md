@@ -31,7 +31,9 @@ description: "基于近 14 天 AI Agent 会话与聊天感悟镜鉴的双轨荐�
      ```bash
      mirror-read extract-epub --epub "<原书.epub>" --out-dir /tmp/mr_book
      ```
-   - 通读 `/tmp/mr_book/full_book.txt`，产出三份前置 Markdown（**注意小屏电纸书排版铁律**：`为什么推荐给你.md` 与 `目录结构与逐章摘要.md` 禁止写任何流程报幕说明，禁止使用 `- ` / `1. ` / `> ` 列表或引用缩进，全部用顶格满宽自然段，每章标题明确标上 `【★必读】`/`【☆选读】`/`【可略】`；拆书稿优先结合 `ljg-book` skill 规范撰写并校验）。
+   - 通读 `/tmp/mr_book/full_book.txt`，产出三份前置 Markdown：
+     1. **全书拆书稿**：读取并遵循李继刚开源的 [`ljg-book`](https://github.com/lijigang/ljg-skills) 技能（`install.sh` 已自动从上游拉取安装，详见同级技能目录 `ljg-book/SKILL.md` 与 `ljg-book/references/coverage-map.md`；若本机装有 `bun`，运行 `bun <skills_dir>/ljg-book/scripts/validate_note.ts <拆书稿.md> --coverage <coverage.md>` 校验至 `"ok": true`）。
+     2. **小屏电纸书排版铁律**：`为什么推荐给你.md` 与 `目录结构与逐章摘要.md` 禁止写任何流程报幕说明，禁止使用 `- ` / `1. ` / `> ` 列表或引用缩进，全部用顶格满宽自然段，每章标题明确标上 `【★必读】`/`【☆选读】`/`【可略】`。
    - 生成 `/tmp/mr_book/ratings.json`（将 `spine.json` 中的 `href_rel_to_opf` 映射为 `"【★必读】"` / `"【☆选读】"` / `"【可略】"`），编译合订本：
      ```bash
      mirror-read build-omnibus \

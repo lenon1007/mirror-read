@@ -286,9 +286,13 @@ def run_biweekly_pipeline(cfg: dict[str, Any], force: bool = False) -> dict[str,
 
     omnibus_uploads: list[Path] = []
     bun_bin = shutil.which("bun") or str(Path("~/.bun/bin/bun").expanduser())
-    ljg_validate = Path("~/.agents/skills/ljg-book/scripts/validate_note.ts").expanduser()
-    if not ljg_validate.is_file():
-        ljg_validate = Path("~/.claude/skills/ljg-book/scripts/validate_note.ts").expanduser()
+    ljg_skill_dir: Path | None = None
+    for cand_sdir in ("~/.agents/skills/ljg-book", "~/.claude/skills/ljg-book", "~/.codex/skills/ljg-book", "~/.hermes/skills/ljg-book"):
+        p = Path(cand_sdir).expanduser()
+        if (p / "SKILL.md").is_file():
+            ljg_skill_dir = p
+            break
+    ljg_validate = (ljg_skill_dir / "scripts" / "validate_note.ts") if ljg_skill_dir else Path("/nonexistent")
 
     for mb in main_books:
         short_t = mb["_short_t"]
@@ -306,12 +310,18 @@ def run_biweekly_pipeline(cfg: dict[str, Any], force: bool = False) -> dict[str,
         ratings_json = book_wdir / "ratings.json"
         dossier_md = data_dir / "共读档案" / f"{short_t}.md"
 
+        has_bun = Path(bun_bin).is_file() or shutil.which("bun") is not None
         val_instruction = (
             f"写完后运行 `{bun_bin} {ljg_validate} {book_md} --coverage {cov_md}` 并修正至 `\"ok\": true`。"
-            if ljg_validate.is_file()
+            if (ljg_validate.is_file() and has_bun)
             else "确保末节为 `# 读完后应发生的变化` 单一自然段，ASCII 图宽度 <= 80 列。"
         )
-        reader_prompt = f"""若本机已安装 `ljg-book` skill，请先阅读其 `SKILL.md` 与 `references/coverage-map.md`；然后完整读取原书全文 `{full_txt}`、原书章节结构 `{spine_json}` 及个性化导读 `{why_md}`，写出以下文件：
+        ljg_lead = (
+            f"请先阅读已安装的李继刚拆书技能 `{ljg_skill_dir / 'SKILL.md'}` 与 `{ljg_skill_dir / 'references' / 'coverage-map.md'}`，严格按其规范拆书；"
+            if ljg_skill_dir
+            else "若本机已安装 `ljg-book` skill，请先阅读其 `SKILL.md` 与 `references/coverage-map.md`；"
+        )
+        reader_prompt = f"""{ljg_lead}然后完整读取原书全文 `{full_txt}`、原书章节结构 `{spine_json}` 及个性化导读 `{why_md}`，写出以下文件：
 1. `{book_md}`：整书认知重演拆书稿（保留原书具体事实、实验与推演链条，末节为 `# 读完后应发生的变化` 单一自然段）。
 2. `{cov_md}`：配套覆盖与冷读检查记录 Markdown。{val_instruction}
 3. `{toc_md}`：全书目录结构与逐章摘要（零流程报幕、零列表缩进，每章标题打上 `【★必读】`/`【☆选读】`/`【可略】`）。
